@@ -72,10 +72,11 @@ table.rt{width:100%;border-collapse:collapse;font-size:.85rem}
 <body>
 <header><div class="hd">
   <img class="logo" src="logo.png" alt="โลโก้">
-  <div><h1>ระบบตรวจหาข่าว จังหวัดปราจีนบุรี</h1><p id="upd">เฝ้าติดตามข่าวสารที่เกี่ยวข้องกับจังหวัดปราจีนบุรี</p></div>
+  <div><h1>ระบบตรวจหาข่าว จังหวัดปราจีนบุรี</h1><p id="upd">ติดตามข่าวและเนื้อหาสื่อออนไลน์ตามคีย์เวิร์ด</p></div>
   <div class="sp"></div>
   <button class="btn" onclick="goHome()">🏠 หน้าหลัก</button>
   <button class="btn" onclick="runNow(this)">🔄 ตรวจหาตอนนี้</button>
+  <button class="btn" onclick="runClean(this)">🧹 ล้างข่าวซ้ำ</button>
   <button class="btn" style="background:#ffd54f" onclick="askEdit()">✏️ แก้ไขข้อมูล (Sheet)</button>
   <button class="btn p" onclick="showReport()">🖨 รายงาน / พิมพ์</button>
 </div></header>
@@ -92,8 +93,8 @@ table.rt{width:100%;border-collapse:collapse;font-size:.85rem}
     <select id="fp" onchange="render()"><option value="">ทุกแพลตฟอร์ม</option></select>
     <select id="fg" onchange="render()"><option value="">ทุกกลุ่มคีย์เวิร์ด</option></select>
     <select id="fc" onchange="render()"><option value="">ทุกหมวดเหตุการณ์</option></select>
-    <select id="fd" onchange="render()"><option value="1">วันนี้</option><option value="7" selected>7 วันล่าสุด</option><option value="15">15 วัน</option><option value="30">30 วัน</option><option value="0">ทั้งหมด</option></select>
-    <select id="fs" onchange="render()"><option value="">ไม่รวมที่ไม่เกี่ยวข้อง</option><option value="ใหม่">เฉพาะใหม่</option><option value="ตรวจสอบแล้ว">ตรวจสอบแล้ว</option><option value="ไม่เกี่ยวข้อง">ไม่เกี่ยวข้อง</option><option value="*">ทั้งหมด</option></select>
+    <select id="fd" onchange="render()"><option value="1">วันนี้</option><option value="3" selected>3 วันล่าสุด</option><option value="7">7 วัน</option><option value="30">30 วัน</option><option value="0">ทั้งหมด</option></select>
+    <select id="fs" onchange="render()"><option value="">ไม่รวมซ้ำ/ไม่เกี่ยวข้อง</option><option value="ใหม่">เฉพาะใหม่</option><option value="ตรวจสอบแล้ว">ตรวจสอบแล้ว</option><option value="ไม่เกี่ยวข้อง">ไม่เกี่ยวข้อง</option><option value="ซ้ำ">ข่าวซ้ำ</option><option value="*">ทั้งหมด</option></select>
     <select id="fo" onchange="render()"><option value="date">เรียงตามเวลา</option><option value="score">เรียงตามคะแนน</option></select>
   </div>
   <div class="grid" id="grid"></div>
@@ -108,7 +109,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:.85rem}
 
 <script>
 // ===== ตั้งค่า: วาง URL ของ Web App (Apps Script) ที่ Deploy แล้ว =====
-const API_URL = 'https://script.google.com/macros/s/AKfycbxhhfh0IjUhkZHmHi5cctlk2z2p4vV3OOORtyg94FaTikBeuIrPaRST8ApJqPTkvSx6/exec';
+const API_URL = 'วาง_WEB_APP_URL_ที่นี่';
 // =====================================================================
 let ALL = [], PW = '';
 const $ = id => document.getElementById(id);
@@ -182,7 +183,7 @@ function filtered() {
     (!$('fp').value || x.platform === $('fp').value) && (!$('fg').value || x.group === $('fg').value) &&
     (!$('fc').value || String(x.cat).includes($('fc').value)) &&
     (!lim || new Date(x.posted.replace(' ', 'T') + '+07:00') >= lim) &&
-    (st === '*' || (st ? x.status === st : x.status !== 'ไม่เกี่ยวข้อง')) &&
+    (st === '*' || (st ? x.status === st : x.status !== 'ไม่เกี่ยวข้อง' && x.status !== 'ซ้ำ')) &&
     (!q || [x.title, x.desc, x.keyword, x.source, x.event].join(' ').toLowerCase().includes(q)));
   r.sort($('fo').value === 'score' ? (a, b) => b.score - a.score : (a, b) => b.posted.localeCompare(a.posted));
   return r;
@@ -216,7 +217,7 @@ function openM(id) {
   <tr><td>รายละเอียด</td><td>${esc(x.desc) || '-'}</td></tr>
   ${x.views !== '' ? `<tr><td>ยอดวิว/ไลก์/คอมเมนต์</td><td>${esc(x.views)} / ${esc(x.likes)} / ${esc(x.comments)}</td></tr>` : ''}
   <tr><td>URL</td><td><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.url)}</a></td></tr>
-  <tr><td>สถานะ</td><td><select id="mst" onchange="setSt('${esc(x.id)}',this.value)">${['ใหม่', 'ตรวจสอบแล้ว', 'ไม่เกี่ยวข้อง'].map(s => `<option ${s === x.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td></tr></table>
+  <tr><td>สถานะ</td><td><select id="mst" onchange="setSt('${esc(x.id)}',this.value)">${['ใหม่', 'ตรวจสอบแล้ว', 'ไม่เกี่ยวข้อง', 'ซ้ำ'].map(s => `<option ${s === x.status ? 'selected' : ''}>${s}</option>`).join('')}</select></td></tr></table>
   <div class="acts noprint"><a class="btn p" style="text-decoration:none" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">เปิดต้นฉบับ ↗</a>
   <button class="btn g" onclick="document.body.classList.add('pm');window.print()">🖨 พิมพ์รายการนี้</button>
   <button class="btn" style="border:1px solid var(--bd)" onclick="closeM()">↩ กลับหน้าหลัก</button></div>`;
@@ -226,6 +227,11 @@ async function setSt(id, s) { const x = ALL.find(a => a.id === id); x.status = s
 async function runNow(b) {
   b.disabled = true; const t = b.textContent; b.textContent = '⏳ กำลังตรวจหา...';
   try { await api({action: 'run'}); await load(); } catch (e) { alert('ดำเนินการไม่สำเร็จ: ' + e.message); }
+  b.disabled = false; b.textContent = t;
+}
+async function runClean(b) {
+  b.disabled = true; const t = b.textContent; b.textContent = '⏳ กำลังล้าง...';
+  try { await api({action: 'clean'}); await load(); } catch (e) { alert('ดำเนินการไม่สำเร็จ: ' + e.message); }
   b.disabled = false; b.textContent = t;
 }
 function showReport() {
