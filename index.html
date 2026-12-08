@@ -109,7 +109,7 @@ table.rt{width:100%;border-collapse:collapse;font-size:.85rem}
 
 <script>
 // ===== ตั้งค่า: วาง URL ของ Web App (Apps Script) ที่ Deploy แล้ว =====
-const API_URL = 'https://script.google.com/macros/s/AKfycbyDShkmGdsPX9KXzt0UggLJQ7v7axMPwERr5dtKx7HIoihmfPXDF3pFMFB21Bl-dIz8/exec';
+const API_URL = 'วาง_WEB_APP_URL_ที่นี่';
 // =====================================================================
 let ALL = [], PW = '';
 const $ = id => document.getElementById(id);
@@ -120,7 +120,7 @@ const catTags = s => String(s || '').split(/,\s*/).filter(Boolean).map(t => `<sp
 const dt = s => { const d = new Date(String(s).replace(' ', 'T') + '+07:00'); return isNaN(d) ? '' : d.toLocaleString('th-TH', {dateStyle: 'medium', timeStyle: 'short'}); };
 
 const CAT = {'ความรุนแรง': '#c62828', 'ทรัพย์สิน': '#ef6c00', 'ฉ้อโกง/ทุจริต': '#7b1fa2', 'กระแสสังคม': '#0277bd'};
-const PF = {'YouTube': '#e53935', 'ข่าว (Google News)': '#1a73e8', 'Facebook': '#1877f2', 'Instagram': '#c2185b', 'TikTok': '#00897b'};
+const PF = {'YouTube': '#e53935', 'ข่าว (Google News)': '#1a73e8', 'Facebook': '#1877f2', 'Instagram': '#c2185b', 'TikTok': '#00897b', 'ข่าว (RSS)': '#00838f', 'เว็บข่าว': '#6d4c41'};
 const GP = ['#00897b', '#5d4037', '#3949ab', '#d81b60', '#6d4c41', '#2e7d32', '#8e24aa', '#f57c00', '#455a64', '#0097a7'];
 const catColor = c => CAT[String(c || '').split(/,\s*/)[0]] || '#546e7a';
 const pfColor = p => PF[p] || '#607d8b';
